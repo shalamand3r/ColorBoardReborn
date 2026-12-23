@@ -3,6 +3,15 @@
 
 ---
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="ColorBoardRebornIconDark.png">
+    <img src="ColorBoardRebornIconLight.png" width="280" alt="ColorBoardReborn icon" style="border-radius: 18px;">
+  </picture>
+</p>
+
+---
+
 ## Compatibility
 
 Supports **rootless jailbreaks** on iOS 15.0 and later (`arm64` / `arm64e`). Tested on **iOS 17.0 with Dopamine**.

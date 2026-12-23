@@ -95,10 +95,11 @@ static UIColor *cb_dominant_color(UIImage *image) {
 
         CGFloat hv, sv, vv;
         cb_rgb_to_hsv(r, g, b, &hv, &sv, &vv);
-        // Skip near-white and near-black pixels so brand accents win on white icons.
-        if (vv < 0.14 || (sv < 0.15 && vv > 0.85)) continue;
+        // Skip near-black and all gray/white pixels: they have no real hue (it reads as 0, i.e. red).
+        if (vv < 0.14 || sv < 0.15) continue;
 
-        int bin = (int)(hv * kBins) % kBins;
+        // Offset by half a bin so pure red sits mid-bin instead of splitting across the hue wrap.
+        int bin = (int)(hv * kBins + 0.5) % kBins;
         double weight = 0.25 + sv * 1.5;
         binWeight[bin] += weight;
         binR[bin] += r * weight;
@@ -289,8 +290,12 @@ static void cb_hook(const char *clsName, const char *selName, IMP newIMP, IMP *o
     if (!cls) return;
     Method m = class_getInstanceMethod(cls, sel_registerName(selName));
     if (!m) return;
-    IMP old = method_setImplementation(m, newIMP);
+    IMP old = method_getImplementation(m);
     if (origOut) *origOut = old;
+    // If the method is only inherited, override it on this class so the parent class stays untouched.
+    if (!class_addMethod(cls, method_getName(m), newIMP, method_getTypeEncoding(m))) {
+        method_setImplementation(m, newIMP);
+    }
 }
 
 __attribute__((constructor))
